@@ -37,18 +37,22 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== location.origin) return;
 
-  // Pages: try the network for the newest version, fall back to the cached app.
+  // Pages: try the network for the newest version. Only the app itself is
+  // kept as the offline fallback; other pages (privacy, terms) are cached
+  // under their own address, so they never replace the app.
   if (request.mode === "navigate") {
+    const isApp = url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
+    const key = isApp ? "./" : request;
     event.respondWith(
       fetch(request)
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();
-            caches.open(CACHE).then((cache) => cache.put("./", copy));
+            caches.open(CACHE).then((cache) => cache.put(key, copy));
           }
           return response;
         })
-        .catch(() => caches.match("./", { cacheName: CACHE })),
+        .catch(() => caches.match(key, { cacheName: CACHE })),
     );
     return;
   }

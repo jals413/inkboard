@@ -18,6 +18,8 @@ type Props = {
   onRestoreScene: (id: string) => void;
   onPurgeScene: (id: string) => void;
   onEmptyTrash: () => void;
+  /** Set when signed in: where the scenes are kept, for the footer. */
+  syncLabel?: string;
 };
 
 const timeAgo = (ts: number) => {
@@ -241,8 +243,10 @@ export function Sidebar(p: Props) {
         </div>
       )}
 
-      <footer title="Your scenes are stored in this browser on this device">
-        <span className="dot" /> Saved on this device
+      <footer
+        title={p.syncLabel ? "Your scenes are stored in this browser and in your account" : "Your scenes are stored in this browser on this device"}
+      >
+        <span className="dot" /> {p.syncLabel ?? "Saved on this device"}
       </footer>
     </aside>
   );

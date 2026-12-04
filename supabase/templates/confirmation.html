@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Welcome to loosedraw</title>
+</head>
+<body style="margin:0;padding:0;background:#f4f5f7;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Confirm your email to finish creating your loosedraw account</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f5f7;">
+<tr><td align="center" style="padding:40px 16px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;">
+    <tr><td style="padding:0 4px 20px;">
+      <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+        <td style="vertical-align:middle;"><img src="https://jals413.github.io/inkboard/icon-192.png" width="32" height="32" alt="" style="display:block;border:0;border-radius:8px;"></td>
+        <td style="vertical-align:middle;padding-left:10px;font:600 19px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#16181d;letter-spacing:-0.2px;">loosedraw</td>
+      </tr></table>
+    </td></tr>
+    <tr><td style="background:#ffffff;border:1px solid #e4e7ec;border-radius:14px;padding:32px 28px;font:15px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#16181d;">
+      <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;font-weight:600;color:#16181d;">Welcome to loosedraw</h1>
+      <p style="margin:0 0 24px;color:#4b5563;">Confirm your email to finish creating your account. Your scenes will then sync across your devices.</p>
+      <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:9px;background:#2563eb;">
+        <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:12px 22px;font-weight:600;font-size:15px;color:#ffffff;text-decoration:none;border-radius:9px;">Confirm and sign in</a>
+      </td></tr></table>
+      <p style="margin:28px 0 8px;color:#4b5563;">Or type this code in loosedraw:</p>
+      <div style="display:inline-block;padding:10px 16px;background:#f4f5f7;border:1px solid #e4e7ec;border-radius:9px;font:600 22px/1 'SF Mono',Menlo,Consolas,monospace;letter-spacing:6px;color:#16181d;">{{ .Token }}</div>
+      <p style="margin:24px 0 0;font-size:13px;color:#6b7280;">The link and code work once and expire in one hour. </p>
+    </td></tr>
+    <tr><td style="padding:20px 4px 0;font:12px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#9ca3af;">
+      You received this because someone entered {{ .Email }} on loosedraw. If it wasn’t you, ignore this email; nothing changes without the link or code.<br>
+      loosedraw · the free hand-drawn whiteboard
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>

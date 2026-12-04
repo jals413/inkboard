@@ -37,6 +37,8 @@ import {
   type Version,
 } from "./store";
 import { MoreMenu, Tools } from "./Toolbar";
+import { AccountButton } from "./Account";
+import { useCloud } from "./cloud/useCloud";
 
 type Theme = "light" | "dark";
 
@@ -116,6 +118,8 @@ export function App() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [mermaidOpen, setMermaidOpen] = useState(false);
   const api = useRef<EngineApi | null>(null);
+  /** Bumped when sync replaces the open scene, so the canvas reloads it. */
+  const [reloads, setReloads] = useState(0);
 
   // Load once; a first-time visitor gets one empty scene.
   useEffect(() => {
@@ -204,6 +208,12 @@ export function App() {
     [],
   );
 
+  const activeRef = useRef<string | null>(null);
+  activeRef.current = lib?.activeId ?? null;
+  const cloud = useCloud(lib, update, (ids) => {
+    if (activeRef.current && ids.includes(activeRef.current)) setReloads((n) => n + 1);
+  });
+
   const onSaved = useCallback(
     (id: string) =>
       update((l) => ({
@@ -262,7 +272,7 @@ export function App() {
     if (!scene) return;
     setConfirmRequest({
       title: "Delete forever",
-      message: `“${scene.name}” and its version history will be permanently deleted from this device. This cannot be undone.`,
+      message: `“${scene.name}” and its version history will be permanently deleted from ${cloud.session ? "this device and your account" : "this device"}. This cannot be undone.`,
       confirmLabel: "Delete forever",
       danger: true,
       onConfirm: () => purge([id]),
@@ -274,7 +284,7 @@ export function App() {
     if (!ids.length) return;
     setConfirmRequest({
       title: "Empty trash",
-      message: `${ids.length} scene${ids.length === 1 ? "" : "s"} and their version history will be permanently deleted from this device. This cannot be undone.`,
+      message: `${ids.length} scene${ids.length === 1 ? "" : "s"} and their version history will be permanently deleted from ${cloud.session ? "this device and your account" : "this device"}. This cannot be undone.`,
       confirmLabel: "Empty trash",
       danger: true,
       onConfirm: () => purge(ids),
@@ -321,7 +331,7 @@ export function App() {
         ...l,
         folders: l.folders.filter((f) => f.id !== id),
         scenes: l.scenes.map((s) =>
-          s.folderId === id ? { ...s, folderId: null } : s,
+          s.folderId === id ? { ...s, folderId: null, updatedAt: Date.now() } : s,
         ),
       }));
     const count = lib!.scenes.filter((s) => s.folderId === id).length;
@@ -337,7 +347,7 @@ export function App() {
   const patchScene = (id: string, patch: Partial<SceneMeta>) =>
     update((l) => ({
       ...l,
-      scenes: l.scenes.map((s) => (s.id === id ? { ...s, ...patch } : s)),
+      scenes: l.scenes.map((s) => (s.id === id ? { ...s, ...patch, updatedAt: Date.now() } : s)),
     }));
 
   const patchFolder = (id: string, fn: (f: Folder) => Folder) =>
@@ -575,6 +585,11 @@ export function App() {
           <div className="sidebar-scrim" onClick={() => setSidebarOpen(false)} />
           <Sidebar
             lib={lib}
+            syncLabel={
+              cloud.session
+                ? { off: "Sync is off", syncing: "Syncing…", synced: "Synced to your account", offline: "Offline, saved on this device", error: "Sync failed, saved on this device" }[cloud.status]
+                : undefined
+            }
             onOpen={openScene}
             onNewScene={newScene}
             onNewFolder={newFolder}
@@ -640,6 +655,15 @@ export function App() {
           </div>
           </div>
           <div className="topbar-end">
+            {cloud.enabled && (
+              <AccountButton
+                session={cloud.session}
+                status={cloud.status}
+                error={cloud.error}
+                syncedAt={cloud.syncedAt}
+                onSyncNow={() => void cloud.syncNow()}
+              />
+            )}
             <MoreMenu
               disabled={!active}
               theme={theme}
@@ -694,7 +718,7 @@ export function App() {
           )}
           {active ? (
             <Board
-              key={active.id}
+              key={`${active.id}:${reloads}`}
               sceneId={active.id}
               theme={theme}
               apiRef={api}

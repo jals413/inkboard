@@ -5,7 +5,7 @@ import { mermaidToShapes } from "./engine/mermaid";
 import type { Shape } from "./engine/types";
 import { renderLatex, type RenderedFormula } from "./latex";
 
-function Modal({
+export function Modal({
   title,
   onClose,
   children,

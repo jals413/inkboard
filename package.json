@@ -10,10 +10,12 @@
     "typecheck": "tsc --noEmit",
     "build:sdk": "vite build --config sdk/vite.config.ts && tsc -p sdk/tsconfig.json",
     "mcp": "node mcp/server.mjs",
-    "deploy": "sh scripts/deploy.sh"
+    "deploy": "sh scripts/deploy.sh",
+    "test": "node --experimental-strip-types --no-warnings scripts/tests/decide.test.ts"
   },
   "dependencies": {
     "@fontsource/shantell-sans": "^5.3.0",
+    "@supabase/supabase-js": "^2.119.0",
     "idb-keyval": "^6.2.1",
     "mathjax-full": "^3.2.1",
     "react": "^19.0.0",

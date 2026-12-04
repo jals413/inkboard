@@ -39,3 +39,21 @@ npm run deploy
 ```
 
 This builds the site and publishes it to GitHub Pages.
+
+## Accounts and cloud sync (Supabase)
+
+loosedraw works without an account; scenes are saved in the browser. With a
+Supabase project connected, a **Sign in** button appears and scenes sync to
+the user's account across devices.
+
+- Schema and access rules: `supabase/migrations/`
+- Client and sync: `src/cloud/` (`decide.ts` is the per-scene rule; `npm test` checks it)
+- Settings: copy `.env.example` to `.env.local` and fill in the project URL and
+  publishable key. Never put the secret key in the app.
+
+Local development with Docker:
+
+```bash
+npx supabase start          # local Postgres, auth, and a test mailbox at http://127.0.0.1:54324
+npx supabase status -o env  # shows API_URL and PUBLISHABLE_KEY for .env.local
+```
